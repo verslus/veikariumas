@@ -6,9 +6,16 @@ filmai.json (žinomi filmai). Kodas tų failų nekeičia, todėl jį atnaujinus 
   python3 rinkti/nustatymai.py --sukurti ~/Projektai --miestas "Vardas"   # pradžia: sukuria mano/ (esamų failų neperrašo)
   python3 rinkti/nustatymai.py --katalogas                                # prideda eilutes projektams, kurie dar neaprašyti
 """
-import collections, glob, hashlib, json, os, re, sys, unicodedata
-CIA = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); H = os.path.expanduser('~')
-def kelias(k): return os.path.normpath(os.path.expanduser(k))
+import collections, glob, hashlib, json, os, re, subprocess, sys, unicodedata
+WIN = os.name == 'nt'
+# „Windows“ failus skaito sena koduote, todėl programa pati pasileidžia iš naujo su UTF-8
+if WIN and not sys.flags.utf8_mode and os.path.isfile(sys.argv[0]): sys.exit(subprocess.call([sys.executable, *sys.argv], env={**os.environ, 'PYTHONUTF8': '1'}))
+def tiesus(k):
+    """Kelias visur su „/“: „Windows“ rašo C:\\a\\b, o tą patį diską – ir c:, ir C:."""
+    if not WIN: return k
+    k = re.sub(r'^//[?.]/(?=[A-Za-z]:)', '', k.replace('\\', '/')); return k[:1].upper() + k[1:] if k[1:2] == ':' else k
+CIA = tiesus(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); H = tiesus(os.path.expanduser('~'))
+def kelias(k): return tiesus(os.path.normpath(os.path.expanduser(k)))
 def trumpas(k): return k[len(H):] if k.startswith(H + '/') else k     # „/Projektai“ – kad tiktų ir seniems įrašams iš kito vartotojo aplanko
 N = dict(miestas='Veikariumas', projektai=[], archyvas=[], seni_keliai=[], claude='~/.claude/projects', codex='~/.codex', git_autoriai='', praleisti=['node_modules'],
     be_aplanko=[], gyvi=[], aliasai={}, vardu_galunes=[], seimos={}, vartai='', laidos=None, youtube=[], serveris='')
@@ -58,10 +65,12 @@ def paieska():
         try:
             with open(f, 'rb') as h: m = re.search(rb'"cwd":"([^"]+)"', h.read(60000))
         except OSError: continue
-        if m: D.add(m[1].decode('utf8', 'ignore'))
-    for d in D:
-        while d.startswith(H + '/') and not os.path.exists(f'{d}/.git'): d = os.path.dirname(d)
-        if d.startswith(H + '/') and os.path.dirname(d) != H + '/.claude' and '/.' not in d[len(H):]: K[d] += 1
+        if m: D.add(tiesus(json.loads(b'"' + m[1] + b'"')))
+    for c in D:
+        d = c
+        while d not in (H, os.path.dirname(d)) and not os.path.exists(f'{d}/.git'): d = os.path.dirname(d)
+        if d in (H, os.path.dirname(d)): d = c if c != d and os.path.isdir(c) else ''     # projektas be git – pats darbo aplankas
+        if (d.startswith(H + '/') or WIN and d) and os.path.dirname(d) != H + '/.claude' and '/.' not in d and '/AppData/' not in d: K[d] += 1
     T = collections.defaultdict(set)
     for d in K: T[os.path.dirname(d)].add(os.path.basename(d))
     return sorted(T.items(), key=lambda x: -len(x[1]))

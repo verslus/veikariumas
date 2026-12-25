@@ -5,10 +5,10 @@ Paruošia duomenys/filmai/<id>.mp4 (iki 540 taškų), <id>.jpg (10 kadrų juosta
 import colorsys, datetime as dt, json, os, re, shutil, subprocess, sys, unicodedata, urllib.request
 from concurrent.futures import ThreadPoolExecutor
 CIA = os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path.insert(0, f'{CIA}/rinkti')
-from nustatymai import ARCHYVAI, KAT, N, SAKNYS, normal
+from nustatymai import ARCHYVAI, KAT, N, SAKNYS, normal, tiesus
 if not SAKNYS: sys.exit('Nenurodyta, kur projektai: mano/nustatymai.json')
 SAK = SAKNYS[0]     # keliai – nuo pirmo projektų aplanko; kituose aplankuose – pilni
-def pilnas(f): return os.path.join(SAK, f)
+def pilnas(f): return tiesus(os.path.join(SAK, f))
 K = f'{CIA}/duomenys/filmai'; TALP = f'{CIA}/.talpykla/video.json'; os.makedirs(K, exist_ok=True); os.makedirs(os.path.dirname(TALP), exist_ok=True)
 Z = json.load(open(f'{CIA}/mano/filmai.json')) if os.path.exists(f'{CIA}/mano/filmai.json') else dict(filmai=[], neskaityti=[])
 ZINOMI = {p['id'] for p in json.load(open(f'{CIA}/duomenys/projektai.json'))['projektai']} if os.path.exists(f'{CIA}/duomenys/projektai.json') else set(KAT)
@@ -19,6 +19,9 @@ def run(*a):
 def raw(*a): return subprocess.run(['ffmpeg', '-v', 'error', *a, '-f', 'rawvideo', '-'], capture_output=True, timeout=60).stdout
 
 # ---------- kas yra diske ----------
+def dydis(f):
+    try: return os.path.getsize(f)
+    except OSError: return 0     # nutrūkusi nuoroda arba „Windows“ per ilgas kelias
 def perziureti(f):
     s = os.stat(pilnas(f)); r = dict(f=f, m=int(s.st_mtime), b=s.st_size, t=0)
     try:
@@ -33,9 +36,9 @@ def perziureti(f):
 def visi():
     sen = json.load(open(TALP)) if os.path.exists(TALP) else {}; F = []
     for d, ds, fs in (x for s in SAKNYS for x in os.walk(s)):
-        rel = (os.path.relpath(d, SAK) if d == SAK or d.startswith(SAK + '/') else d) + '/'; ds[:] = [x for x in ds if x not in ('node_modules', '.git', '.talpykla', '.next', 'cache')]
+        d = tiesus(d); rel = (tiesus(os.path.relpath(d, SAK)) if d == SAK or d.startswith(SAK + '/') else d) + '/'; ds[:] = [x for x in ds if x not in ('node_modules', '.git', '.talpykla', '.next', 'cache')]
         if any(x in '/' + rel or rel.startswith(x + '/') for x in Z['neskaityti']): ds[:] = []; continue
-        F += [os.path.normpath(rel + f) for f in fs if f.lower().endswith(('.mp4', '.mov', '.webm', '.m4v')) and os.path.getsize(f'{d}/{f}') > 200000]
+        F += [tiesus(os.path.normpath(rel + f)) for f in fs if f.lower().endswith(('.mp4', '.mov', '.webm', '.m4v')) and dydis(f'{d}/{f}') > 200000]
     def v(f): s = os.stat(pilnas(f)); x = sen.get(f); return x if x and x['m'] == int(s.st_mtime) and x['b'] == s.st_size else perziureti(f)
     with ThreadPoolExecutor(5) as p: R = {r['f']: r for r in p.map(v, F)}
     json.dump(R, open(TALP, 'w'), ensure_ascii=False); return {f: r for f, r in R.items() if r['t'] >= 15 and r.get('a')}
@@ -75,10 +78,10 @@ def kalba(f): m = re.search(r'[-_.](lt|de|en|ua|uk|ru|pl)(?:[-_.]\w{1,10})?\.\w+
 def projektas(f):
     s = next((s for s in sorted(ARCHYVAI + SAKNYS, key=len, reverse=True) if pilnas(f).startswith(s + '/')), SAK)
     if os.path.exists(f'{s}/.git'): return normal(os.path.basename(s))
-    n = normal(os.path.relpath(pilnas(f), s).split('/')[0]); return n if n in ZINOMI else ''
+    n = normal(tiesus(os.path.relpath(pilnas(f), s)).split('/')[0]); return n if n in ZINOMI else ''
 def pavadinimas(f):
     d = os.path.dirname(f); s = os.path.splitext(os.path.basename(f))[0]
-    while d and d != '/':
+    while d and d != os.path.dirname(d):
         e = pilnas(f'{d}/episodes/{s}.json')
         if os.path.exists(e):
             try: return json.load(open(e)).get('title') or s

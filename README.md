@@ -6,7 +6,9 @@ Miestas iš visko, ką sukūrei su DI. Kiekvienas projektas – namelis ant laik
 
 **Pažiūrėti be savo projektų:** `npm run pavyzdys` atveria išgalvotą miestą.
 
-Reikia „Mac“ su Node 20 ir Python 3. „Linux“ turėtų tikti, bet neišbandyta.
+Tinka „Mac“ ir „Windows“. Reikia [Node 20](https://nodejs.org) ir [Python 3.9](https://www.python.org/downloads/) ar naujesnių; ko trūksta, agentas pasakys. Veikia ir „Linux“.
+
+**Jei agentas nepasiekia GitHub:** terminale paleisk `git clone <šios saugyklos nuoroda>` (arba atsisiųsk ZIP ir išskleisk), atverk tą aplanką agente ir parašyk „įdiek man šitą“.
 
 - **Viskas lieka tavo kompiuteryje.** Miestas rodo valandas, dienas ir pavadinimus; pokalbių teksto jis nesaugo ir niekur nesiunčia. Vienintelės išorinės užklausos – į „YouTube“, jei pats nurodai savo kanalą.
 - **Vietą parenki tu:** dirbtuvė, baigti, naudoju, stiklo sodas, archyvas. Dirbtuvėje yra tik 12 žibintų – tiek dėmesio užtenka visiems.

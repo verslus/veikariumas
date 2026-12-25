@@ -1,6 +1,6 @@
 {
   "name": "veikariumas",
-  "version": "1.2.1",
+  "version": "1.2.2",
   "private": true,
   "type": "module",
   "license": "MIT",
@@ -8,9 +8,9 @@
   "scripts": {
     "start": "node server/paleisti.mjs",
     "pavyzdys": "node server/paleisti.mjs --pavyzdys",
-    "rinkti": "python3 rinkti/surinkti.py",
-    "kinas": "python3 rinkti/filmai.py",
-    "siusti": "python3 rinkti/siusti.py",
-    "test": "node tests/vienetai.mjs"
+    "rinkti": "node rinkti/python.mjs surinkti",
+    "kinas": "node rinkti/python.mjs filmai",
+    "siusti": "node rinkti/python.mjs siusti",
+    "test": "node tests/vienetai.mjs && node tests/diegimas.mjs"
   }
 }

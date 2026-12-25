@@ -6,21 +6,22 @@ ir Claude Code bei Codex pokalbių failus. Į duomenys/projektai.json rašo tik 
 """
 import collections, datetime as dt, glob, hashlib, json, multiprocessing as mp, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nustatymai import CIA, N, SAKNYS, ARCHYVAI, KAT, atspeti, kelias, normal, trumpas
+from nustatymai import CIA, N, SAKNYS, ARCHYVAI, KAT, WIN, atspeti, kelias, normal, tiesus, trumpas
 TALP = f'{CIA}/.talpykla'; os.makedirs(TALP, exist_ok=True)
 VERSIJA = 3          # pakeitus skaičiavimą, pakelk – talpykla nebegalios
 PERTRAUKA = 5        # min.: ilgesnis tarpas tarp įvykių nelaikomas darbu
 
 def savaite(d): y, w, _ = d.isocalendar(); return f'{y}-W{w:02}'
 def vardas_is_kelio(k):
-    m = VARDAS.search((k or '') + '/')
+    m = VARDAS.search(tiesus(k or '') + '/')
     return m and (VIENI.get(m.group(0).rstrip('/')) or m.group(1) and normal(m.group(1)))
 
 TS = re.compile(rb'"timestamp":"(\d{4}-\d\d-\d\dT\d\d:\d\d)')
 # projekto vardas iš kelio: <šaknis>/<projektas>/…; ilgesnė šaknis pirma, kad archyvas netaptų projektu
 VIENI = {trumpas(s): os.path.basename(s) for s in SAKNYS if os.path.exists(f'{s}/.git')}
-VARDAS = re.compile('(?:' + '|'.join([re.escape(k) + '(?=/)' for k in VIENI] + ['(?:' + '|'.join(re.escape(trumpas(s)) for s in sorted(ARCHYVAI + SAKNYS + [kelias(x) for x in N['seni_keliai']], key=len, reverse=True)) + r')/([^/"\\]+)']) + ')')
-KEL = re.compile(b'(?:' + b'|'.join(re.escape(trumpas(s)).encode() for s in SAKNYS) + rb')/([A-Za-z0-9][^/"\\ ]+)/')
+VARDAS = re.compile('(?:' + '|'.join([re.escape(k) + '(?=/)' for k in VIENI] + ['(?:' + '|'.join(re.escape(trumpas(s)) for s in sorted(ARCHYVAI + SAKNYS + [kelias(x) for x in N['seni_keliai']], key=len, reverse=True)) + r')/([^/"\\]+)']) + ')', re.I if WIN else 0)
+SK = r'(?:/|\\+)' if WIN else '/'     # pokalbio faile „Windows“ kelias užrašytas su \\ arba \\\\
+KEL = re.compile(('(?:' + '|'.join(SK.join(map(re.escape, trumpas(s).split('/'))) for s in SAKNYS) + ')' + SK + r'([A-Za-z0-9][^/"\\ ]+)' + SK).encode(), re.I if WIN else 0)
 def minute(s): return int(dt.datetime.fromisoformat(s + '+00:00').timestamp() // 60)
 
 def claude(f):
@@ -59,7 +60,8 @@ def codex(f):
 
 def darbas(a):
     rusis, f = a
-    st = os.stat(f)
+    try: st = os.stat(f)
+    except OSError: return rusis, f, None
     k = f'{TALP}/{hashlib.sha1(f"{VERSIJA}{KEL.pattern}{f}{st.st_size}{int(st.st_mtime)}".encode()).hexdigest()}.json'
     if os.path.exists(k): return rusis, f, json.load(open(k))
     try: r = (claude if rusis == 'c' else codex)(f)
@@ -116,7 +118,7 @@ def main():
                 a = max(kel, key=kel.get)
                 if kel[a] >= .6 * sum(kel.values()) and kel[a] >= 5: v = a
         if not v: be[rusis] += len(r['minutes']); continue
-        p = proj[v]; ses = f.split('/subagents/')[0].removesuffix('.jsonl')
+        p = proj[v]; ses = tiesus(f).split('/subagents/')[0].removesuffix('.jsonl')
         ms = [minute(x) for x in r['minutes']]
         pilnos = set(ms)
         for a, b in zip(ms, ms[1:]):

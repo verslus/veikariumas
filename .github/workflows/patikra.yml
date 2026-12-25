@@ -1,0 +1,15 @@
+name: patikra
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  diegimas:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm test

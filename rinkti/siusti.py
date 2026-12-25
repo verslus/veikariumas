@@ -5,7 +5,7 @@ Adresas – mano/nustatymai.json „serveris“, slaptažodis – tas pats, kuri
   python3 rinkti/siusti.py
 """
 import getpass, glob, hashlib, http.client, json, os, sys, urllib.parse
-from nustatymai import CIA, N
+from nustatymai import CIA, N, tiesus
 if not N['serveris']: sys.exit('Nenurodytas serveris: mano/nustatymai.json → "serveris": "https://…"')
 A = urllib.parse.urlsplit(N['serveris']); vietinis = A.hostname in ('localhost', '127.0.0.1')
 if A.scheme != 'https' and not vietinis: sys.exit('Serverio adresas turi prasidėti https://')
@@ -18,7 +18,7 @@ def siusti(v):
     if r.status != 200: sys.exit(f'{v}: serveris atsakė {r.status}')
 K = json.load(open(f'{CIA}/duomenys/kuriniai.json')) if os.path.exists(f'{CIA}/duomenys/kuriniai.json') else []; n = 0
 # pirma filmukai, sąrašai – gale: miestas niekada nerodo to, ko dar nėra
-for v in sorted(os.path.relpath(f, f'{CIA}/duomenys') for f in glob.glob(f'{CIA}/duomenys/filmai/*.*')) + ['nustatymai.json', 'kuriniai.json', 'projektai.json']:
+for v in sorted(tiesus(os.path.relpath(f, f'{CIA}/duomenys')) for f in glob.glob(f'{CIA}/duomenys/filmai/*.*')) + ['nustatymai.json', 'kuriniai.json', 'projektai.json']:
     if not os.path.exists(f'{CIA}/duomenys/{v}'): continue
     z = hashlib.sha1(open(f'{CIA}/duomenys/{v}', 'rb').read()).hexdigest()
     if sen.get(v) != z: siusti(v); sen[v] = z; n += 1; json.dump(sen, open(ZYM, 'w'))
