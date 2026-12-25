@@ -12,7 +12,7 @@ Daryk pats, klausk tik 3 punkte. Kalbėk paprastai: žmogus gali būti ne progra
 4. **Nustatymai:** `python3 rinkti/nustatymai.py --sukurti <aplankas> [kitas aplankas] --miestas "<vardas>"`. Nurodyk aplanką, kuriame projektai guli, ne patį projektą. Pavienį projektą su savo `.git` irgi galima nurodyti.
 5. **Surink:** `npm run rinkti`. Pirmas kartas gali užtrukti kelias minutes, kai pokalbių daug.
 6. **Aprašyk projektus** – nuo to labiausiai priklauso, ar miestas bus savas. `python3 rinkti/nustatymai.py --katalogas` įrašo spėjimus į `mano/katalogas.txt`. Perskaityk kiekvieno projekto README arba `package.json` ir pataisyk eilutes: žmogui pažįstamas pavadinimas, aprašymas iki 60 ženklų, tinkama sritis ir forma (galimos reikšmės – to failo viršuje). Stenkis, kad formos nesikartotų. Tada dar kartą `npm run rinkti`.
-7. **Paleisk ir patikrink:** `npm start` išspausdina adresą (serveris veikia, kol neuždarytas, todėl leisk fone). `curl -s <adresas>api/miestas` turi grąžinti `"as":"savininkas"` ir projektus.
+7. **Paleisk ir patikrink:** `npm start` išspausdina adresą (serveris veikia, kol neuždarytas, todėl leisk fone). Smėliadėžėje prievado atverti negalima: paprašyk leidimo šiai vienai komandai arba paleisk `open Veikariumas.command`. `curl -s <adresas>api/miestas` turi grąžinti `"as":"savininkas"` ir projektus.
 8. **Pasakyk žmogui:** miestą atidaro dukart paspaudus `Veikariumas.command` šiame aplanke; naujus darbus surenka „atnaujink Veikariumą“ (tau tai – `npm run rinkti`). Balti, nenudažyti nameliai – tik miesto siūlymas, kur projektui vieta; nusprendžia žmogus („Apžiūra“ apačioje), ir namelis nusidažo.
 
 ## Ribos
