@@ -9,6 +9,7 @@ Vienas žmogus su DI per metus pradeda dešimtis darbų. Miestas padeda matyti j
 - **Metų žiedas – laikas.** Rodyklę galima atsukti; vietos praeityje žinomos nuo pirmo naudojimo.
 - **Apžiūra:** mėnesio portretas, sprendimai po vieną (1–5, Enter, →, Z grąžina), 3 pastebėjimai, kuriuose faktas atskirtas nuo spėjimo.
 - **Judėjimas.** Tempiant stumiama, dešiniu klavišu ar kompasu sukama, ratuku artinama; rodyklės – kaimynas, Enter – gilyn, Esc – aukštyn, WASD, QE, TG, RF – kamera. Pasirinktas kampas lieka.
+- **Burės – kur plaukia savaitės valandos.** Srovės plotis – pokalbių su DI laikas (kito darbo miestas nemato). Penkios salos – tikslai; gipsinė sala dar neįrašyta. Srovė spaudžiama ir nukreipiama: į tikslą, „Kaifas“ (teisėta kryptis) arba „Atsisakyti“; galima visa grupė arba vienas projektas. Sprendimas lieka projektui ir galioja kitoms savaitėms, o praėjusios valandos neperrašomos, todėl antraštė rodo, kiek be krypties liktų kitą savaitę. Punktyrinis užrašas – spėjimas, ne sprendimas. Jokio moralizavimo ir balų.
 - **Kinas.** Projektuose rasti ≥15 s vaizdo įrašai laukia žmogaus ✓ arba ×. Kalbos ir kopijos – vienas filmas.
 - **Orbita** – darbai, kuriuos mato kiti: „YouTube“ peržiūros, jei nurodytas kanalas.
 - **Nežinoma – ne nulis.** Ko miestas nežino, to ir nerašo skaičiumi.

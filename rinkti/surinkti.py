@@ -6,7 +6,7 @@ ir Claude Code bei Codex pokalbių failus. Į duomenys/projektai.json rašo tik 
 """
 import collections, datetime as dt, glob, hashlib, json, multiprocessing as mp, os, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nustatymai import CIA, N, SAKNYS, ARCHYVAI, KAT, WIN, atspeti, kelias, normal, tiesus, trumpas
+from nustatymai import CIA, N, SAKNYS, ARCHYVAI, KAT, KRYPTYS, WIN, atspeti, kelias, normal, tiesus, trumpas
 TALP = f'{CIA}/.talpykla'; os.makedirs(TALP, exist_ok=True)
 VERSIJA = 3          # pakeitus skaičiavimą, pakelk – talpykla nebegalios
 PERTRAUKA = 5        # min.: ilgesnis tarpas tarp įvykių nelaikomas darbu
@@ -128,10 +128,11 @@ def main():
         for k, (t, n) in r['zet'].items():
             if t and k not in matyti: matyti[k] = 1; p['zet'][savaite(dt.date.fromisoformat(t[:10]))] += n
     if pool: pool.close(); pool.join()
+    kiek = collections.Counter(m for ms in minutes.values() for m in ms)     # kai vienu metu vyksta keli pokalbiai, žmogaus minutė viena: „dalis“ ją padalija projektams, todėl savaitės suma tikra
     for v, ms in minutes.items():
-        c = collections.Counter(); dien = set()
-        for m in ms: d = dt.datetime.fromtimestamp(m * 60).date(); c[savaite(d)] += 1; dien.add(d.isoformat())
-        proj[v]['min'] = c; proj[v]['dienos'] = sorted(set(proj[v]['dienos']) | dien)
+        c = collections.Counter(); da = collections.Counter(); dien = set()
+        for m in ms: d = dt.datetime.fromtimestamp(m * 60).date(); c[savaite(d)] += 1; da[savaite(d)] += 1 / kiek[m]; dien.add(d.isoformat())
+        proj[v]['min'] = c; proj[v]['dalis'] = da; proj[v]['dienos'] = sorted(set(proj[v]['dienos']) | dien)
     out, be_apraso = [], []
     for v, p in proj.items():
         k = KAT.get(v)
@@ -139,11 +140,11 @@ def main():
         sav = sorted(set(p['git']) | set(p['min']) | set(p['zet']))
         if not p['dienos'] and k.get('nuo'): p['dienos'] = [k['nuo'], k.get('iki', k['nuo'])]
         out.append(dict(id=v, pav=k.get('pav', v), apie=k.get('apie', ''), sritis=k.get('sritis', 'irankiai'), forma=k.get('forma', 'deze'),
-            url=k.get('url', ''), nuolatinis=bool(k.get('nuolatinis')), seima=k.get('seima', ''), siulau=k.get('siulau', ''), archyve=p['archyve'], kopijos=len(p['kopijos']),
+            url=k.get('url', ''), nuolatinis=bool(k.get('nuolatinis')), seima=k.get('seima', ''), siulau=k.get('siulau', ''), archyve=p['archyve'], kopijos=len(p['kopijos']), **KRYPTYS.get(v, {}),
             pirma=(p['dienos'] or [''])[0], paskutine=(p['dienos'] or [''])[-1], dienu=len(p['dienos']), dienos=p['dienos'],
             tikslu=round(p['tikslu'] / max(1, p['tikslu'] + p['spejama']), 2) if p['tikslu'] + p['spejama'] else None,
-            # savaitė: [git įrašai, darbo su DI minutės, pokalbiai, žetonai tūkst.]
-            sav={s: [p['git'].get(s, 0), p['min'].get(s, 0), len(p['pok'].get(s, ())), round(p['zet'].get(s, 0) / 1000)] for s in sav}))
+            # savaitė: [git įrašai, darbo su DI minutės, pokalbiai, žetonai tūkst., minutės be persidengimo su kitais projektais]
+            sav={s: [p['git'].get(s, 0), p['min'].get(s, 0), len(p['pok'].get(s, ())), round(p['zet'].get(s, 0) / 1000), round(p.get('dalis', {}).get(s, 0), 1)] for s in sav}))
     os.makedirs(f'{CIA}/duomenys', exist_ok=True)
     json.dump(dict(surinkta=dt.datetime.now().astimezone().isoformat(timespec='minutes'), pokalbiai_nuo=seniausia[:10], seimos=N['seimos'], projektai=out),
         open(f'{CIA}/duomenys/projektai.json', 'w'), ensure_ascii=False, separators=(',', ':'))

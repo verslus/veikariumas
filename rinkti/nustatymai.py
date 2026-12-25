@@ -37,6 +37,13 @@ if os.path.exists(f'{CIA}/mano/katalogas.txt'):
         i, pav, sr, fo, se, url, ap, zy = ([x.strip() for x in l.split('|')] + [''] * 8)[:8]
         KAT[i] = dict(pav=pav, sritis=sr, forma=fo, seima=se, url=f'https://{i}' if url == '+' else url, apie=ap, nuolatinis='nuolatinis' in zy, siulau=zy if zy in ('naudoju', 'archyvas') else '')
 
+# kryptys.txt: id | tikslas, į kurį projektas jau plaukia (spėjimas) | siūlomas tikslas | siūlomas žingsnis. Tikslai: uz en sa k4 k5
+KRYPTYS = {}
+if os.path.exists(f'{CIA}/mano/kryptys.txt'):
+    for l in open(f'{CIA}/mano/kryptys.txt', encoding='utf8'):
+        if l.startswith('#') or not l.strip(): continue
+        i, kr, ti, zi = ([x.strip() for x in l.split('|')] + [''] * 4)[:4]; KRYPTYS[i] = dict(**({'kryptis': kr} if kr else {}), **({'zingsnis': [ti, zi]} if ti else {}))
+
 # projektui be aprašymo – pavadinimas ir trumpas aprašymas iš jo paties README arba package.json, forma – iš žodžių
 BENDROS = 'deze pastatas lentyna ekranas stalas lagaminas kompasas diskas tvirtove medis tiltas laivas ziburys veliava egle automobilis lenta'.split()     # kai apie projektą nežinoma nieko: kad miestas nebūtų iš vienodų dėžių
 ZODZIAI = [('zaidimai', 'kamuolys', r'basket|football|soccer|krepš|sport'), ('zaidimai', 'zvaigzde', r'space|rocket|kosmos'), ('zaidimai', 'trofejus', r'\bgame|žaidim|zaidim|puzzle|quiz'), ('irankiai', 'monetos', r'financ|budget|money|invoice|finans|biudžet|sąskait'),

@@ -32,6 +32,7 @@ Jei smėliadėžė neleidžia pasiekti GitHub, paprašyk leidimo komandai `git c
 
 - `mano/nustatymai.json` – vienintelis nustatymų failas: kur projektai, archyvas, miesto vardas, vardų pakeitimai (`aliasai`: senas → dabartinis), YouTube šaltiniai (`server/ziurovai.mjs` viršuje).
 - `mano/katalogas.txt` – projektų aprašymai. `mano/filmai.json` – žinomi filmai (nebūtina: rasti įrašai kine laukia žmogaus ✓ arba ×).
+- `mano/kryptys.txt` – nebūtinas: spėjama projekto kryptis vaizdui „Burės“. Eilutė: `id | tikslas, į kurį jau plaukia | siūlomas tikslas | siūlomas kitas žingsnis`; tikslai `uz` (uždirbti), `en` (energija), `sa` (santykiai), `k4`, `k5`. Sprendžia žmogus pačiame ekrane.
 - `rinkti/` – rinkėjas (Python be priklausomybių), `server/` – serveris (Node be priklausomybių), `js/`, `css/` – miestas (three.js jau viduje).
 - `docs/koncepcija.md` – kodėl miestas toks. Perskaityk prieš keisdamas išvaizdą ar veikimą.
 

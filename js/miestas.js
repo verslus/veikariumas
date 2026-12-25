@@ -23,7 +23,7 @@ export class Miestas {
     this.pil = new T.HemisphereLight('#fff6e6', '#c69a78', .3); s.add(this.pil);
     this.k = { x: 0, y: 0, z: 0, d: 84, az: 0, el: 46 * D }; this.kt = { ...this.k }; this.zv0 = { az: null, el: null }; this.klav = new Set(); this.mtl = medziaga(); this.mtl.uniforms.uH.value = 99; this.mtl.uniforms.uDaz.value = 2;
     this.ciferblatas(); this.ziedas(); this.dekoracijos(); this.lempos(); this.orbitos(); this.sunkvezimis(); this.ivestis(); this.dydis(); addEventListener('resize', () => this.dydis());
-    this.sesel(); this.kv = t => { requestAnimationFrame(this.kv); this.kadras(t); }; requestAnimationFrame(this.kv);
+    this.sesel(); this.kv = t => { requestAnimationFrame(this.kv); if (!this.miega) this.kadras(t); }; requestAnimationFrame(this.kv);
   }
   on(k, f) { this.kl[k] = f; return this; } em(k, ...a) { return this.kl[k]?.(...a); }
   sesel() { this.r.shadowMap.needsUpdate = true; this.ver = 1; }
