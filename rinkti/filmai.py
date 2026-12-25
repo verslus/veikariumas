@@ -13,7 +13,9 @@ K = f'{CIA}/duomenys/filmai'; TALP = f'{CIA}/.talpykla/video.json'; os.makedirs(
 Z = json.load(open(f'{CIA}/mano/filmai.json')) if os.path.exists(f'{CIA}/mano/filmai.json') else dict(filmai=[], neskaityti=[])
 ZINOMI = {p['id'] for p in json.load(open(f'{CIA}/duomenys/projektai.json'))['projektai']} if os.path.exists(f'{CIA}/duomenys/projektai.json') else set(KAT)
 KALBOS = dict(lt='Lietuviškai', de='Vokiškai', en='Angliškai', ua='Ukrainietiškai', uk='Ukrainietiškai', ru='Rusiškai', pl='Lenkiškai')
-def run(*a): subprocess.run(a, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+def run(*a):
+    # rašoma į laikiną vardą: nutraukus darbą, nukirstas filmukas ar plakatas neliks palaikytas baigtu
+    g = a[-1]; t = os.path.join(os.path.dirname(g), '.ruosiamas-' + os.path.basename(g)); subprocess.run([*a[:-1], t], check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL); os.replace(t, g)
 def raw(*a): return subprocess.run(['ffmpeg', '-v', 'error', *a, '-f', 'rawvideo', '-'], capture_output=True, timeout=60).stdout
 
 # ---------- kas yra diske ----------

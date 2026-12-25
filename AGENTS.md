@@ -10,10 +10,11 @@ Daryk pats, klausk tik 3 punkte. Kalbėk paprastai: žmogus gali būti ne progra
 2. **Rask projektus:** `python3 rinkti/nustatymai.py` parodo aplankus, kuriuose žmogus dirbo su Claude Code ar Codex. Jei sąrašas tuščias, pažiūrėk įprastas vietas (`~/Projects`, `~/Documents`, `~/Documents/GitHub`, `~/Developer`, `~/code`).
 3. **Vienas klausimas žmogui:** „Projektus radau čia: … Ar juos rodyti ir kaip pavadinti miestą?“ Jei atsakymo negali gauti, imk visus rastus aplankus ir vardą „Veikariumas“.
 4. **Nustatymai:** `python3 rinkti/nustatymai.py --sukurti <aplankas> [kitas aplankas] --miestas "<vardas>"`. Nurodyk aplanką, kuriame projektai guli, ne patį projektą. Pavienį projektą su savo `.git` irgi galima nurodyti.
-5. **Surink:** `npm run rinkti`. Pirmas kartas gali užtrukti kelias minutes, kai pokalbių daug.
-6. **Aprašyk projektus** – nuo to labiausiai priklauso, ar miestas bus savas. `python3 rinkti/nustatymai.py --katalogas` įrašo spėjimus į `mano/katalogas.txt`. Perskaityk kiekvieno projekto README arba `package.json` ir pataisyk eilutes: žmogui pažįstamas pavadinimas, aprašymas iki 60 ženklų, tinkama sritis ir forma (galimos reikšmės – to failo viršuje). Stenkis, kad formos nesikartotų. Tada dar kartą `npm run rinkti`.
+5. **Surink:** `npm run rinkti`. Iki kelių minučių, kai pokalbių daug. „Pokalbiai ne apie šiuos projektus“ – normalu: tai darbas aplankuose, kurių žmogus nerodo.
+6. **Aprašyk projektus** – nuo to labiausiai priklauso, ar miestas bus savas. `python3 rinkti/nustatymai.py --katalogas` įrašo spėjimus į `mano/katalogas.txt`. Pataisyk eilutes pagal kiekvieno projekto README ar `package.json`; kai projektų daugiau nei 30, pradėk nuo 20 didžiausių, kitus pasiūlyk aprašyti vėliau. Eilutėje: žmogui pažįstamas pavadinimas, aprašymas iki 60 ženklų, tinkama sritis ir forma (galimos reikšmės – to failo viršuje). Stenkis, kad formos nesikartotų. Tada dar kartą `npm run rinkti`.
 7. **Paleisk ir patikrink:** `npm start` išspausdina adresą (serveris veikia, kol neuždarytas, todėl leisk fone). Smėliadėžėje prievado atverti negalima: paprašyk leidimo šiai vienai komandai arba paleisk `open Veikariumas.command`. `curl -s <adresas>api/miestas` turi grąžinti `"as":"savininkas"` ir projektus.
-8. **Pasakyk žmogui:** miestą atidaro dukart paspaudus `Veikariumas.command` šiame aplanke; naujus darbus surenka „atnaujink Veikariumą“ (tau tai – `npm run rinkti`). Balti, nenudažyti nameliai – tik miesto siūlymas, kur projektui vieta; nusprendžia žmogus („Apžiūra“ apačioje), ir namelis nusidažo.
+8. **Kinas** (jei yra `ffmpeg`): `npm run kinas` randa ≥15 s vaizdo įrašus ir paruošia juos žiūrėti. Gali trukti ilgai, todėl leisk fone ir nelauk; nutraukus tęsia ten, kur sustojo.
+9. **Pasakyk žmogui:** miestą atidaro dukart paspaudus `Veikariumas.command` šiame aplanke; naujus darbus surenka „atnaujink Veikariumą“ (tau tai – `npm run rinkti`, tada `npm run kinas`). Balti, nenudažyti nameliai – tik miesto siūlymas, kur projektui vieta; nusprendžia žmogus („Apžiūra“ apačioje), ir namelis nusidažo.
 
 ## Ribos
 
@@ -32,4 +33,4 @@ Daryk pats, klausk tik 3 punkte. Kalbėk paprastai: žmogus gali būti ne progra
 
 ## Atnaujinti kodą
 
-`git pull`, tada `npm test` ir `npm run rinkti`. `mano/` ir `duomenys/` lieka nepaliesti. Žmogaus pageidavimus daryk jo kopijoje; pakeitęs kodą, paleisk `npm test`.
+`git pull`, tada `npm test`, `npm run rinkti` ir `npm run kinas`. `mano/` ir `duomenys/` lieka nepaliesti. Žmogaus pageidavimus daryk jo kopijoje; pakeitęs kodą, paleisk `npm test`.

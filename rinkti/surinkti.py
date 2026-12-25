@@ -147,8 +147,8 @@ def main():
         open(f'{CIA}/duomenys/projektai.json', 'w'), ensure_ascii=False, separators=(',', ':'))
     # serveriui – tik tai, ko jam reikia: miesto vardas, prisijungimo adresas, YouTube šaltiniai
     json.dump({k: N[k] for k in ('miestas', 'vartai', 'youtube')}, open(f'{CIA}/duomenys/nustatymai.json', 'w'), ensure_ascii=False)
-    if be_apraso: print('Be aprašymo mano/katalogas.txt (pavadinimas ir forma atspėti):', ', '.join(be_apraso))
+    if be_apraso: print('Be aprašymo mano/katalogas.txt (pavadinimas ir forma atspėti):', len(be_apraso), 'projektų:', ', '.join(be_apraso[:8]) + (' …' if len(be_apraso) > 8 else ''))
     vis = sum(sum(x[1] for x in p['sav'].values()) for p in out)
-    print(f"{len(out)} projektų · {vis // 60} val. su DI · pokalbiai nuo {seniausia[:10]} · nepriskirta min.: {dict(be)}")
+    print(f"{len(out)} projektų · {vis // 60} val. su DI · pokalbiai nuo {seniausia[:10]} · pokalbiai ne apie šiuos projektus: {sum(be.values()) // 60} val.")
 
 if __name__ == '__main__': main()

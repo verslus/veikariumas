@@ -36,4 +36,4 @@ npx @railway/cli domain
 npm run siusti
 ```
 
-Paklaus to paties slaptažodžio. Kartok po kiekvieno `npm run rinkti`. Sprendimai (kas kur stovi) serveryje ir kompiuteryje – atskiri; pasirink vieną vietą, kurioje spręsi.
+Paklaus to paties slaptažodžio. Kartok po kiekvieno `npm run rinkti` ar `npm run kinas`. Sprendimai (kas kur stovi) serveryje ir kompiuteryje – atskiri; pasirink vieną vietą, kurioje spręsi.

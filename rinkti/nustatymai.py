@@ -31,6 +31,7 @@ if os.path.exists(f'{CIA}/mano/katalogas.txt'):
         KAT[i] = dict(pav=pav, sritis=sr, forma=fo, seima=se, url=f'https://{i}' if url == '+' else url, apie=ap, nuolatinis='nuolatinis' in zy, siulau=zy if zy in ('naudoju', 'archyvas') else '')
 
 # projektui be aprašymo – pavadinimas ir trumpas aprašymas iš jo paties README arba package.json, forma – iš žodžių
+BENDROS = 'deze pastatas lentyna ekranas stalas lagaminas kompasas diskas tvirtove medis tiltas laivas ziburys veliava egle automobilis lenta'.split()     # kai apie projektą nežinoma nieko: kad miestas nebūtų iš vienodų dėžių
 ZODZIAI = [('zaidimai', 'kamuolys', r'basket|football|soccer|krepš|sport'), ('zaidimai', 'zvaigzde', r'space|rocket|kosmos'), ('zaidimai', 'trofejus', r'\bgame|žaidim|zaidim|puzzle|quiz'), ('irankiai', 'monetos', r'financ|budget|money|invoice|finans|biudžet|sąskait'),
     ('irankiai', 'kalendorius', r'calendar|schedul|planner|kalendor|plan(ai|as)\b'), ('irankiai', 'laiskas', r'\bmail|newsletter|laišk|pašt'), ('istorijos', 'mikrofonas', r'podcast|tinklalaid'), ('istorijos', 'kamera', r'video|film|movie'), ('irankiai', 'nata', r'music|audio|sound|muzik|gars'),
     ('irankiai', 'debesis', r'weather|orai\b|orų'), ('irankiai', 'pokalbis', r'\bchat|\bbot\b|pokalb'), ('seimai', 'sirdis', r'family|wedding|birthday|šeim|vestuv|gimtadien'), ('irankiai', 'grafikas', r'dashboard|analytic|chart|statist'), ('irankiai', 'telefonas', r'android|\bios\b|mobile app'),
@@ -45,7 +46,7 @@ def atspeti(v, d):
         break
     try: p = json.load(open(f'{d}/package.json', encoding='utf8')); ap = p.get('description') or ap
     except (OSError, ValueError, AttributeError): pass
-    s = f'{v} {pav} {ap}'.lower(); sr, fo = next(((a, b) for a, b, r in ZODZIAI if re.search(r, s)), ('irankiai', ('deze', 'skrynia', 'pastatas', 'lentyna', 'ekranas', 'stalas')[hashlib.sha1(v.encode()).digest()[0] % 6]))
+    s = f'{v} {pav} {ap}'.lower(); sr, fo = next(((a, b) for a, b, r in ZODZIAI if re.search(r, s)), ('irankiai', BENDROS[hashlib.sha1(v.encode()).digest()[0] % len(BENDROS)]))
     if not pav or len(pav) > 40: pav = re.sub(r'[-_]+', ' ', v if url else re.sub(r'\.\w+$', '', v)).strip(); pav = pav if url else pav[:1].upper() + pav[1:]
     if len(ap) > 110: ap = ap[:108].rsplit(' ', 1)[0].rstrip(',;:') + '…'
     return dict(pav=pav, apie=ap, sritis=sr, forma=fo, url=url)
@@ -86,4 +87,4 @@ elif __name__ == '__main__' and '--katalogas' in sys.argv:
     print('Pridėta eilučių:', len(P))
 elif __name__ == '__main__':
     print('Nustatyta:', ', '.join(N['projektai']) or 'dar nieko (mano/nustatymai.json → "projektai")')
-    for t, ps in paieska()[:12]: print(f"  {t.replace(H, '~')} – {len(ps)}: {', '.join(sorted(ps)[:8])}{' …' if len(ps) > 8 else ''}")
+    for t, ps in [x for x in paieska() if '/Application Support/' not in x[0]][:12]: print(f"  {t.replace(H, '~')} – {len(ps)} su pokalbiais: {', '.join(sorted(ps)[:8])}{' …' if len(ps) > 8 else ''}")
