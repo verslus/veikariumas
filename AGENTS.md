@@ -1,0 +1,35 @@
+# Veikariumas – instrukcija DI agentui
+
+Miniatiūrinis 3D miestas naršyklėje: kiekvienas žmogaus projektas – namelis, jo dydis – įdėtas darbas, žibintai – ką jis dabar vysto. Viskas veikia jo paties kompiuteryje.
+
+## Kai žmogus sako „įdiek man šitą“
+
+Daryk pats, klausk tik 3 punkte. Kalbėk paprastai: žmogus gali būti ne programuotojas.
+
+1. **Patikrink įrankius:** `node -v` (reikia 20 ar naujesnio), `python3 --version` (3.9+), `git --version`. Papildomų bibliotekų nereikia, `npm install` neleisk. Ko trūksta – pasakyk žmogui ir įdiek gavęs jo leidimą. `ffmpeg` nebūtinas: jo reikia tik kinui.
+2. **Rask projektus:** `python3 rinkti/nustatymai.py` parodo aplankus, kuriuose žmogus dirbo su Claude Code ar Codex. Jei sąrašas tuščias, pažiūrėk įprastas vietas (`~/Projects`, `~/Documents`, `~/Documents/GitHub`, `~/Developer`, `~/code`).
+3. **Vienas klausimas žmogui:** „Projektus radau čia: … Ar juos rodyti ir kaip pavadinti miestą?“ Jei atsakymo negali gauti, imk visus rastus aplankus ir vardą „Veikariumas“.
+4. **Nustatymai:** `python3 rinkti/nustatymai.py --sukurti <aplankas> [kitas aplankas] --miestas "<vardas>"`. Nurodyk aplanką, kuriame projektai guli, ne patį projektą. Pavienį projektą su savo `.git` irgi galima nurodyti.
+5. **Surink:** `npm run rinkti`. Pirmas kartas gali užtrukti kelias minutes, kai pokalbių daug.
+6. **Aprašyk projektus** – nuo to labiausiai priklauso, ar miestas bus savas. `python3 rinkti/nustatymai.py --katalogas` įrašo spėjimus į `mano/katalogas.txt`. Perskaityk kiekvieno projekto README arba `package.json` ir pataisyk eilutes: žmogui pažįstamas pavadinimas, aprašymas iki 60 ženklų, tinkama sritis ir forma (galimos reikšmės – to failo viršuje). Stenkis, kad formos nesikartotų. Tada dar kartą `npm run rinkti`.
+7. **Paleisk ir patikrink:** `npm start` išspausdina adresą. `curl -s <adresas>api/miestas` turi grąžinti `"as":"savininkas"` ir projektus.
+8. **Pasakyk žmogui:** miestą atidaro dukart paspaudus `Veikariumas.command` šiame aplanke; naujus darbus surenka „atnaujink Veikariumą“ (tau tai – `npm run rinkti`). Visi projektai pradžioje stovi stotyje, o vietą kiekvienam parenka pats žmogus.
+
+## Ribos
+
+- Projektų aplankus ir pokalbius tik skaityk. Nieko juose nekeisk, neperkelk ir netrink.
+- `.env`, raktų ir slaptažodžių neatverk. Pokalbių teksto niekur nerodyk ir nekopijuok: rinkėjas į `duomenys/` rašo tik suskaičiuotus dydžius.
+- `duomenys/busena.json` – žmogaus sprendimai. Neperrašyk ir netrink.
+- `mano/` ir `duomenys/` į git nededami: ten vardai ir skaičiai.
+- Į internetą nieko nekelk, kol žmogus pats nepaprašo. Tada – `docs/serveris.md`.
+
+## Kas kur
+
+- `mano/nustatymai.json` – vienintelis nustatymų failas: kur projektai, archyvas, miesto vardas, vardų pakeitimai (`aliasai`: senas → dabartinis), YouTube šaltiniai (`server/ziurovai.mjs` viršuje).
+- `mano/katalogas.txt` – projektų aprašymai. `mano/filmai.json` – žinomi filmai (nebūtina: rasti įrašai kine laukia žmogaus ✓ arba ×).
+- `rinkti/` – rinkėjas (Python be priklausomybių), `server/` – serveris (Node be priklausomybių), `js/`, `css/` – miestas (three.js jau viduje).
+- `docs/koncepcija.md` – kodėl miestas toks. Perskaityk prieš keisdamas išvaizdą ar veikimą.
+
+## Atnaujinti kodą
+
+`git pull`, tada `npm test` ir `npm run rinkti`. `mano/` ir `duomenys/` lieka nepaliesti. Žmogaus pageidavimus daryk jo kopijoje; pakeitęs kodą, paleisk `npm test`.
