@@ -70,7 +70,8 @@ def paieska():
         d = c
         while d not in (H, os.path.dirname(d)) and not os.path.exists(f'{d}/.git'): d = os.path.dirname(d)
         if d in (H, os.path.dirname(d)): d = c if c != d and os.path.isdir(c) else ''     # projektas be git – pats darbo aplankas
-        if (d.startswith(H + '/') or WIN and d) and os.path.dirname(d) != H + '/.claude' and '/.' not in d and '/AppData/' not in d: K[d] += 1
+        v = d[len(H):] if d.startswith(H + '/') else d if WIN else ''
+        if v and os.path.dirname(d) != H + '/.claude' and '/.' not in v and not v.startswith('/AppData/'): K[d] += 1
     T = collections.defaultdict(set)
     for d in K: T[os.path.dirname(d)].add(os.path.basename(d))
     return sorted(T.items(), key=lambda x: -len(x[1]))
